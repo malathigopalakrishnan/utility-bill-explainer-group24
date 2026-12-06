@@ -1,0 +1,72 @@
+[
+  {
+    "doc_id": "POL-001",
+    "title": "Energy Charges (Usage-Based Tariff)",
+    "category": "line_item",
+    "keywords": ["energy", "charges", "unit", "rate", "kwh", "consumption", "usage", "per unit", "6"],
+    "content": "Energy charges represent the variable cost of electricity consumed during the billing cycle. Under this synthetic residential tariff, energy charges are calculated at a flat rate of INR 6.00 per kWh (unit) multiplied by total units consumed."
+  },
+  {
+    "doc_id": "POL-002",
+    "title": "Fixed Charges (Connection & Infrastructure Fee)",
+    "category": "line_item",
+    "keywords": ["fixed", "charge", "charges", "standing", "meter", "rent", "connection", "150", "monthly"],
+    "content": "Fixed charges cover grid maintenance, meter infrastructure, and account servicing costs. Under this synthetic residential tariff, a flat fixed charge of INR 150.00 is billed every month regardless of consumption, including when consumption is 0 kWh."
+  },
+  {
+    "doc_id": "POL-003",
+    "title": "Electricity Duty and Taxes",
+    "category": "line_item",
+    "keywords": ["tax", "taxes", "duty", "gst", "8%", "percent", "levy", "surcharge"],
+    "content": "Taxes (electricity duty) are calculated at 8% of the energy charges only. Fixed charges are excluded from the tax base. Consequently, every 1 kWh reduction saves INR 6.00 in energy charges plus INR 0.48 in taxes, for a total saving of INR 6.48 per kWh."
+  },
+  {
+    "doc_id": "POL-004",
+    "title": "Total Bill Formula and Rounding",
+    "category": "calculation",
+    "keywords": ["total", "bill", "formula", "calculated", "breakdown", "sum", "amount"],
+    "content": "Total Bill Amount = Energy Charges + Fixed Charges + Taxes. Energy charges equal (units_consumed * 6.00), taxes equal (energy_charges * 0.08), and fixed charges equal INR 150.00. Line items are rounded to two decimal places."
+  },
+  {
+    "doc_id": "POL-005",
+    "title": "Reasons for Month-over-Month Bill Increases",
+    "category": "comparison",
+    "keywords": ["higher", "increase", "jump", "spike", "compare", "comparison", "previous", "last month", "why"],
+    "content": "Because the synthetic tariff rate (INR 6.00/kWh), fixed charge (INR 150.00), and tax rate (8%) remain constant across months, any increase in the monthly total bill is directly driven by higher electricity consumption (kWh), which raises both energy charges and the 8% tax proportionally."
+  },
+  {
+    "doc_id": "POL-006",
+    "title": "Meter Readings and Unit Verification",
+    "category": "verification",
+    "keywords": ["meter", "reading", "start", "end", "verify", "check", "units", "billing days"],
+    "content": "Units consumed during a billing cycle are verified by subtracting the opening meter reading (meter_reading_start) from the closing meter reading (meter_reading_end). Customers should compare their physical meter display against the closing reading if a bill appears unexpectedly high."
+  },
+  {
+    "doc_id": "POL-007",
+    "title": "Consumption Reduction and Savings Simulation Policy",
+    "category": "savings",
+    "keywords": ["reduce", "reduction", "save", "savings", "cut", "lower", "simulate", "what if", "estimate"],
+    "content": "Savings simulations apply deterministic Python calculations to estimate the new bill when consumption is reduced. Reductions must be strictly between 0 and the starting consumption in kWh. Cumulative reductions subtract from the previously simulated units, and users can revise or reset a simulation at any time."
+  },
+  {
+    "doc_id": "POL-008",
+    "title": "Practical Energy-Saving Actions for Households",
+    "category": "action_plan",
+    "keywords": ["tips", "action", "plan", "appliance", "heater", "ac", "led", "save electricity", "lower bill"],
+    "content": "Common household savings include: setting air conditioners to 24-26 C (saves ~25-40 kWh/month), reducing electric water-heater run time by 15 minutes/day (saves ~20-30 kWh/month), switching incandescent bulbs to LEDs (saves ~15-25 kWh/month), and unplugging standby electronics (saves ~10-15 kWh/month)."
+  },
+  {
+    "doc_id": "POL-009",
+    "title": "Billing Dispute and High-Bill Review Procedure",
+    "category": "dispute",
+    "keywords": ["dispute", "wrong", "overcharged", "error", "complaint", "review", "ticket", "report"],
+    "content": "If a customer suspects a meter-reading or billing discrepancy, they can generate a structured Billing Review Summary containing their Customer ID, Bill ID, billing month, meter readings, billed amount, and dispute reason for submission to utility customer support. No external submission is made automatically in this academic prototype."
+  },
+  {
+    "doc_id": "POL-010",
+    "title": "Synthetic Data and Academic Demonstration Disclaimer",
+    "category": "policy",
+    "keywords": ["synthetic", "demo", "real", "data", "privacy", "missing", "unavailable", "december"],
+    "content": "All customer records, bills, and tariff rates in this application are synthetic and created strictly for academic demonstration in Conversational AI (Group 24). If a requested billing month is not present in the dataset, the assistant must state that the data is unavailable rather than fabricating figures."
+  }
+]
