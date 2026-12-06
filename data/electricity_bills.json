@@ -1,0 +1,138 @@
+{
+  "customer_id": "CUST1001",
+  "customer_name": "Demo Customer",
+  "currency": "INR",
+  "tariff_type": "Synthetic Residential",
+  "bills": [
+    {
+      "bill_id": "BILL202611",
+      "billing_month": "November 2026",
+      "billing_days": 30,
+      "due_date": "2026-12-15",
+      "meter_reading_start": 12630,
+      "meter_reading_end": 12980,
+      "units_consumed": 350,
+      "energy_charges": 2100.0,
+      "fixed_charges": 150.0,
+      "taxes": 168.0,
+      "total_amount": 2418.0,
+      "notes": "Higher evening space-heater and water-heater usage during cooler weather."
+    },
+    {
+      "bill_id": "BILL202610",
+      "billing_month": "October 2026",
+      "billing_days": 31,
+      "due_date": "2026-11-15",
+      "meter_reading_start": 12350,
+      "meter_reading_end": 12630,
+      "units_consumed": 280,
+      "energy_charges": 1680.0,
+      "fixed_charges": 150.0,
+      "taxes": 134.4,
+      "total_amount": 1964.4,
+      "notes": "Moderate seasonal usage with balanced lighting and appliance consumption."
+    },
+    {
+      "bill_id": "BILL202609",
+      "billing_month": "September 2026",
+      "billing_days": 30,
+      "due_date": "2026-10-15",
+      "meter_reading_start": 12100,
+      "meter_reading_end": 12350,
+      "units_consumed": 250,
+      "energy_charges": 1500.0,
+      "fixed_charges": 150.0,
+      "taxes": 120.0,
+      "total_amount": 1770.0,
+      "notes": "Baseline post-monsoon residential consumption."
+    }
+  ],
+  "customers": {
+    "CUST1001": {
+      "customer_id": "CUST1001",
+      "customer_name": "Demo Customer",
+      "currency": "INR",
+      "tariff_type": "Synthetic Residential",
+      "bills": [
+        {
+          "bill_id": "BILL202611",
+          "billing_month": "November 2026",
+          "billing_days": 30,
+          "due_date": "2026-12-15",
+          "meter_reading_start": 12630,
+          "meter_reading_end": 12980,
+          "units_consumed": 350,
+          "energy_charges": 2100.0,
+          "fixed_charges": 150.0,
+          "taxes": 168.0,
+          "total_amount": 2418.0,
+          "notes": "Higher evening space-heater and water-heater usage during cooler weather."
+        },
+        {
+          "bill_id": "BILL202610",
+          "billing_month": "October 2026",
+          "billing_days": 31,
+          "due_date": "2026-11-15",
+          "meter_reading_start": 12350,
+          "meter_reading_end": 12630,
+          "units_consumed": 280,
+          "energy_charges": 1680.0,
+          "fixed_charges": 150.0,
+          "taxes": 134.4,
+          "total_amount": 1964.4,
+          "notes": "Moderate seasonal usage with balanced lighting and appliance consumption."
+        },
+        {
+          "bill_id": "BILL202609",
+          "billing_month": "September 2026",
+          "billing_days": 30,
+          "due_date": "2026-10-15",
+          "meter_reading_start": 12100,
+          "meter_reading_end": 12350,
+          "units_consumed": 250,
+          "energy_charges": 1500.0,
+          "fixed_charges": 150.0,
+          "taxes": 120.0,
+          "total_amount": 1770.0,
+          "notes": "Baseline post-monsoon residential consumption."
+        }
+      ]
+    },
+    "CUST1002": {
+      "customer_id": "CUST1002",
+      "customer_name": "Demo Household B",
+      "currency": "INR",
+      "tariff_type": "Synthetic Residential",
+      "bills": [
+        {
+          "bill_id": "BILL202611B",
+          "billing_month": "November 2026",
+          "billing_days": 30,
+          "due_date": "2026-12-15",
+          "meter_reading_start": 5420,
+          "meter_reading_end": 5620,
+          "units_consumed": 200,
+          "energy_charges": 1200.0,
+          "fixed_charges": 150.0,
+          "taxes": 96.0,
+          "total_amount": 1446.0,
+          "notes": "Low-usage apartment with LED lighting and energy-efficient appliances."
+        },
+        {
+          "bill_id": "BILL202610B",
+          "billing_month": "October 2026",
+          "billing_days": 31,
+          "due_date": "2026-11-15",
+          "meter_reading_start": 5190,
+          "meter_reading_end": 5420,
+          "units_consumed": 230,
+          "energy_charges": 1380.0,
+          "fixed_charges": 150.0,
+          "taxes": 110.4,
+          "total_amount": 1640.4,
+          "notes": "Higher cooling fan and air-conditioner usage in early October."
+        }
+      ]
+    }
+  }
+}
