@@ -104,6 +104,17 @@ LINE_ITEM_RE = re.compile(
     re.IGNORECASE,
 )
 
+CANCEL_PENDING_RE = re.compile(
+    r"\b(?:cancel|never\s*mind|nevermind|stop|abort|forget\s+it|exit)\b",
+    re.IGNORECASE,
+)
+
+MAY_AS_MONTH_RE = re.compile(
+    r"(?:\b(?:in|for|of|from|than|vs\.?|versus|during|between|month\s+of)\s+may\b"
+    r"|\bmay\s+(?:bill|electricity|usage|consumption|charges?|statement|20\d{2})\b)",
+    re.IGNORECASE,
+)
+
 
 def create_session(customer_id: str = "CUST1001") -> dict[str, Any]:
     """Create a fresh structured multi-turn conversation session."""
@@ -131,8 +142,11 @@ def create_session(customer_id: str = "CUST1001") -> dict[str, Any]:
 def extract_months(user_message: str) -> list[str]:
     """Extract canonical month names mentioned in the user message in order."""
     found: list[str] = []
+    may_is_month = bool(MAY_AS_MONTH_RE.search(user_message))
     for match in re.finditer(r"\b([a-zA-Z]+)\b", user_message):
         token = match.group(1).lower()
+        if token == "may" and not may_is_month:
+            continue
         if token in MONTH_NAMES:
             canonical = MONTH_NAMES[token]
             if canonical not in found:
@@ -335,25 +349,60 @@ def process_turn(
 
     # 1. Pending billing dispute follow-up (user supplying missing dispute reason)
     if candidate.get("pending_intent") == "billing_dispute" and not DISPUTE_RE.search(user_message):
-        artifact = generate_billing_dispute_summary(
-            customer_data, target_bill, reason=user_message.strip()
+        if CANCEL_PENDING_RE.search(user_message):
+            candidate["pending_intent"] = None
+            candidate["missing_slots"] = []
+            candidate["last_intent"] = "cancel_pending"
+            return (
+                {
+                    "intent": "cancel_pending",
+                    "active_bill": target_bill,
+                    "comparison": None,
+                    "savings_simulation": None,
+                    "clarification_needed": None,
+                    "action_artifact": None,
+                    "is_correction": True,
+                },
+                candidate,
+            )
+
+        # Allow the user to pivot cleanly to another explicit intent instead of
+        # blindly recording an unrelated question as a dispute reason.
+        is_explicit_pivot = bool(
+            ACTION_PLAN_RE.search(user_message)
+            or COMPARE_RE.search(user_message)
+            or LINE_ITEM_RE.search(user_message)
+            or RESET_SIM_RE.search(user_message)
+            or (mentioned_months and re.search(r"\bbill\b", user_message, re.IGNORECASE))
+            or detect_savings_request(
+                user_message,
+                pending_intent=None,
+                has_prior_simulation=candidate.get("simulated_units") is not None,
+            )
+            is not None
         )
+        if not is_explicit_pivot:
+            artifact = generate_billing_dispute_summary(
+                customer_data, target_bill, reason=user_message.strip()
+            )
+            candidate["pending_intent"] = None
+            candidate["missing_slots"] = []
+            candidate["last_intent"] = "billing_dispute"
+            candidate["action_artifacts"].append(artifact)
+            return (
+                {
+                    "intent": "billing_dispute",
+                    "active_bill": target_bill,
+                    "comparison": None,
+                    "savings_simulation": None,
+                    "clarification_needed": None,
+                    "action_artifact": artifact,
+                    "is_correction": is_correction,
+                },
+                candidate,
+            )
         candidate["pending_intent"] = None
         candidate["missing_slots"] = []
-        candidate["last_intent"] = "billing_dispute"
-        candidate["action_artifacts"].append(artifact)
-        return (
-            {
-                "intent": "billing_dispute",
-                "active_bill": target_bill,
-                "comparison": None,
-                "savings_simulation": None,
-                "clarification_needed": None,
-                "action_artifact": artifact,
-                "is_correction": is_correction,
-            },
-            candidate,
-        )
 
     # 2. Billing dispute request
     if DISPUTE_RE.search(user_message):

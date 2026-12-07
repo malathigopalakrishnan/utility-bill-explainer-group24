@@ -4,7 +4,7 @@
 **Assessment:** Assignment 1 — Phase I (Core Implementation, 10 Marks)  
 **Project Choice:** Appendix A, #24 — *Utility Bill Explainer* (Finance Domain)  
 **GitHub Repository:** `https://github.com/spjena-gh/utility-bill-explainer-group24` (Tag: `assignment-1`)  
-**Microsoft Stream Demo Video (20 min):** `[Insert Microsoft Stream Institutional Link]`
+**Microsoft Stream Demo Video (18 min: 00:00–02:00 shared introduction, 18:00 wrap-up):** `[Insert Microsoft Stream Institutional Link]`
 
 ---
 
@@ -12,10 +12,10 @@
 
 | Member | Student Name | Registration No. | Owned Technical Module |
 | --- | --- | --- | --- |
-| **Member 1** | `[Member 1 Name]` | `[Reg No. 1]` | Billing Engine & Synthetic Dataset (`bill_calculator.py`, `data/electricity_bills.json`) |
-| **Member 2** | `[Member 2 Name]` | `[Reg No. 2]` | Tariff Knowledge Base & BM25F Retriever (`retriever.py`, `data/tariff_glossary.json`) |
-| **Member 3** | `[Member 3 Name]` | `[Reg No. 3]` | Multi-Turn Dialogue State Tracker & LLM Orchestration (`dialogue_manager.py`, `chatbot.py`) |
-| **Member 4** | `[Member 4 Name]` | `[Reg No. 4]` | Streamlit UI, Automated Tests & Evaluation Harness (`app.py`, `test_automated.py`, `evaluate.py`) |
+| **Member 1** | `MALATHI G` | `2025AA05476` | Billing Engine & Synthetic Dataset (`bill_calculator.py`, `data/electricity_bills.json`) |
+| **Member 2** | `SARADA PRASAD JENA` | `2025AA05289` | Tariff Knowledge Base & BM25F Retriever (`retriever.py`, `data/tariff_glossary.json`) |
+| **Member 3** | `SINTHANA DEVI N` | `2025AA05477` | Multi-Turn Dialogue State Tracker & LLM Orchestration (`dialogue_manager.py`, `chatbot.py`) |
+| **Member 4** | `PEDNEKAR VARSHA RUSHIKUMAR` | `2025AA05356` | Streamlit UI, Automated Tests & Evaluation Harness (`app.py`, `test_automated.py`, `evaluate.py`) |
 
 ---
 
@@ -23,7 +23,7 @@
 
 Residential electricity bills frequently contain itemized energy charges, fixed infrastructure fees, taxes, and meter readings that are difficult for everyday consumers to interpret, compare across billing cycles, or translate into concrete cost-saving actions. Large Language Models (LLMs) alone can explain financial terminology in natural language, but are prone to arithmetic hallucination, silent state drift, and ungrounded policy claims.
 
-This report presents **Group 24's Intelligent Utility Bill Explainer**, a hybrid task-oriented conversational AI system built in Python and Streamlit. Our architecture strictly separates deterministic billing arithmetic (`bill_calculator.py`), lexical/synonym-aware policy retrieval (`retriever.py` using field-weighted BM25F over 10 synthetic tariff policies), and explicit multi-turn Dialogue State Tracking (`dialogue_manager.py`) from natural-language generation via the Groq API (`openai/gpt-oss-20b`, with an offline deterministic fallback in `chatbot.py`). Across 23 offline automated tests and a 10-scenario reproducible evaluation workload, the system achieves **100% calculation accuracy**, **100% intent/slot accuracy**, **100% policy citation grounding**, and atomic state preservation under API failures, while producing downloadable Markdown Savings Action Plans and Mock Billing Review Summaries.
+This report presents **Group 24's Intelligent Utility Bill Explainer**, a hybrid task-oriented conversational AI system built in Python and Streamlit. Our architecture strictly separates deterministic billing arithmetic (`bill_calculator.py`), lexical/synonym-aware policy retrieval (`retriever.py` using field-weighted BM25F over 10 synthetic tariff policies), and explicit multi-turn Dialogue State Tracking (`dialogue_manager.py`) from natural-language generation via the Groq API (`openai/gpt-oss-20b`, with an offline deterministic fallback in `chatbot.py`). Across 27 offline automated tests and a 10-scenario reproducible evaluation workload, the system achieves **100% calculation accuracy**, **100% intent/slot accuracy**, **100% policy citation grounding**, and atomic state preservation under API failures, while producing downloadable Markdown Savings Action Plans and Mock Billing Review Summaries.
 
 ---
 
@@ -51,7 +51,7 @@ This report presents **Group 24's Intelligent Utility Bill Explainer**, a hybrid
 | **UC2** | Month-over-Month Comparison | Turn 1: `"What is my November electricity bill?"`<br>Turn 2: `"Why is it higher than October?"` | Preserve `active_month = November 2026`, compare against `October 2026`, compute unit/energy/tax deltas. | `+70 kWh`, `+INR 453.60` (`+23.09%`), Energy `+INR 420.00`, Tax `+INR 33.60`, Fixed unchanged. | Exact match with `compare_bills(nov, oct)` and policy citation `[POL-005]`. |
 | **UC3** | Grounded Line-Item & Policy Q&A | `"What are fixed charges?"` | Classify `line_item_explanation`, retrieve top-k BM25F policy passages (`POL-002`). | Explains fixed connection fee (`INR 150.00/month`, billed even at `0 kWh`) citing `[POL-002]`. | Top-1 BM25F retrieval is `POL-002`; exact citation `[POL-002]` in response. |
 | **UC4** | Multi-Turn Savings Simulation, Clarification & User Correction | Turn 1: `"I want to reduce my electricity consumption"`<br>Turn 2: `"50 units"`<br>Turn 3: `"Reduce another 20 units"`<br>Turn 4: `"Actually, make that 30 units instead"` | Ask for missing units (`pending_intent = savings_simulation`), compute `300 kWh`, stack cumulative `280 kWh`, then revise cleanly to `320 kWh` on correction. | T2: `INR 2,094.00` (saves `INR 324.00`); T3: `INR 1,964.40` (add `INR 129.60`, total `INR 453.60`); T4: `INR 2,223.60` (saves `INR 194.40`). | Exact `simulated_units` transitions (`None -> 300 -> 280 -> 320`) and zero math errors. |
-| **UC5** | Actionable Outcome Generation (Savings Plan & Dispute Ticket) | `"Create a savings action plan to cut 50 units"` or `"I want to file a billing dispute"` -> `"My physical meter shows 12940"` | Generate structured appliance checklist or ask for missing dispute reason and emit `MOCK-REV-BILL202611`. | Structured Markdown summary stored in `session["action_artifacts"]` with one-click download in Streamlit. | Artifact generated, downloadable as `.md`, contains exact Customer/Bill ID and totals. |
+| **UC5** | Actionable Outcome Generation (Savings Plan & Mock Billing Review Summary) | `"Create a savings action plan to cut 50 units"` or `"I want to file a billing dispute"` -> `"My physical meter shows 12940"` | Generate structured appliance checklist or ask for missing dispute reason and emit `MOCK-REV-BILL202611`. | Structured Markdown summary stored in `session["action_artifacts"]` with one-click download in Streamlit. | Artifact generated, downloadable as `.md`, contains exact Customer/Bill ID and totals. |
 
 ---
 
@@ -113,13 +113,18 @@ Each session tracks an explicit, inspectable state dictionary:
 
 ---
 
-## 5. Implementation Summary & Verification Screenshots
+## 5. Implementation Summary & Verification Evidence
 
-*(Insert BITS Prayogshala verification screenshots below before final PDF submission:)*
-1. **[Screenshot Placeholder 1 — BITS Prayogshala Terminal]:** Output of `python -m pytest test_automated.py -v` showing `23 passed`.
-2. **[Screenshot Placeholder 2 — BITS Prayogshala Terminal]:** Output of `python evaluate.py` showing `10/10 (100.0%)`.
-3. **[Screenshot Placeholder 3 — Streamlit Web App]:** Live chat showing November bill breakdown, sidebar charge chart, Dialogue State Inspector, and Download Savings Plan button.
+Reproducible execution logs captured on the development machine (Python 3.12.10, Windows 11) are committed under [`docs/evidence/`](evidence/):
 
+| Evidence | File | Result |
+| --- | --- | --- |
+| Verbose unit/integration test log (`python -m unittest test_automated -v`) | `docs/evidence/unit_test_log.txt` | 27/27 passed |
+| Offline evaluation harness output (`python evaluate.py`) | `docs/evidence/evaluate_output.txt` | 10/10 scenarios passed |
+| Full evaluation JSON with transcripts | `docs/evidence/eval_report.json` | Dataset valid, 100% intent accuracy and policy grounding |
+| Interpreter / environment | `docs/evidence/environment.txt` | Python 3.12.10 |
+
+BITS Prayogshala terminal screenshots and a Streamlit UI screenshot (chat, charge chart, Dialogue State Inspector, Download button) are to be attached in the final PDF by the team after running the commands above on Prayogshala.
 ---
 
 ## 6. Five Working Conversation Transcripts (Captured from `evaluate.py`)
@@ -169,7 +174,7 @@ Each session tracks an explicit, inspectable state dictionary:
 
 ## 7. Functional Tests, Results & Limitations (D4)
 
-### 7.1 Automated Test & Scenario Verification Table (23/23 Unit/Integration + 10/10 Eval Passed)
+### 7.1 Automated Test & Scenario Verification Table (27/27 Unit/Integration + 10/10 Eval Passed)
 
 | Test ID | Type | Scenario / Input | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -185,14 +190,20 @@ Each session tracks an explicit, inspectable state dictionary:
 | `T10` | Negative / Edge | `"What is my December electricity bill?"` | Report `December` unavailable and list available months | Exact match (`unavailable_data`) | **PASS** |
 | `T11` | Fault Tolerance | Mocked Groq API failure during savings turn | Raise `ChatbotAPIError`; session state remains **unmutated** | `simulated_units=None`, `history=[]` | **PASS** |
 | `T12` | Functional | Actionable plan & 2-turn billing dispute ticket | Generate downloadable `.md` plan & `MOCK-REV-BILL202611` | Exact match | **PASS** |
+| `T13` | Edge / NLU | `"My bill may be overcharged"` vs `"What is my May bill?"` | Modal `"may"` -> dispute clarification; `"May bill"` -> `unavailable_data` | Exact match | **PASS** |
+| `T14` | Multi-Turn DST | Post-simulation `"What are taxes?"` & `"Cancel"` pending dispute | Hits `POL-003` (not stale sim); cancels pending dispute cleanly | Exact match | **PASS** |
 
-### 7.2 Current Limitations & Known Constraints
+### 7.2 Unsuccessful / Out-of-Scope Scenarios & Resolved Defects
+- **Out-of-Scope / Unsuccessful Scenario:** Queries requesting unsupported tariff models (e.g., *"Calculate my bill under Time-of-Use peak/off-peak slabs"*) or multi-constraint counterfactuals (*"Keep my bill under INR 1,800 while running AC 2 hours more"*) fall outside Phase I's flat-rate deterministic toolset and gracefully fall back to general bill explanation with the synthetic-tariff disclaimer.
+- **Defects Resolved During Development:** Fixed signed-decimal extraction (`-50 units`, `25.5 units`), disambiguated modal verb `"may"` from month `"May"`, prevented stale simulation state from overriding subsequent policy line-item queries, and added cancel/pivot recovery to pending billing-dispute slot filling.
+
+### 7.3 Current Limitations & Known Constraints
 1. **Flat Synthetic Tariff:** Phase I models a flat residential rate (`INR 6/kWh`) rather than progressive tiered/slab tariffs or Time-of-Use (ToU) peak/off-peak rates.
 2. **Lexical BM25 Retrieval:** Policy retrieval relies on BM25F + curated synonyms; paraphrased queries far outside the glossary vocabulary may benefit from dense semantic embeddings.
 3. **Rule-Assisted NLU:** Very unusual phrasings (e.g., implicit multi-constraint counterfactuals) may fall back to general LLM explanation rather than triggering a structured Python tool.
 4. **Cloud LLM Dependency for Rich NLG:** Live natural-language generation requires internet access and a valid Groq API key (mitigated by the offline deterministic fallback mode).
 
-### 7.3 Proposed Phase II Extension
+### 7.4 Proposed Phase II Extension
 - **Progressive Slab & Time-of-Use Tariff Engine** with user-uploaded PDF/CSV bill parsing.
 - **Native LLM Function/Tool Calling + Hybrid Dense/BM25 RAG** over real regulatory tariff schedules.
 - **AgentOps & Governance Layer (Course L9–L16):** Automated hallucination guardrails, prompt-injection filtering, latency/token telemetry dashboard, and persistent SQLite conversation storage.
@@ -203,10 +214,10 @@ Each session tracks an explicit, inspectable state dictionary:
 
 | Member | Registration No. | Technical Contribution (Owned Module) | Video Timestamp | Demonstrated Component | Repository Evidence (Files & Commits) |
 | --- | --- | --- | --- | --- | --- |
-| **Member 1** | `[Reg No. 1]` | Billing Engine, Dataset Schema Validation & Actionable Generators | `00:00–05:00` | Dataset validation, `calculate_bill`, `compare_bills`, downloadable Savings Plan | `bill_calculator.py`, `data/electricity_bills.json`, `[Commit/PR #1]` |
-| **Member 2** | `[Reg No. 2]` | Tariff Policy Knowledge Base & Field-Weighted BM25F Retriever | `05:00–10:00` | `TariffRetriever` ranking, synonym canonicalization, grounded `[POL-xxx]` citations | `retriever.py`, `data/tariff_glossary.json`, `[Commit/PR #2]` |
-| **Member 3** | `[Reg No. 3]` | Multi-Turn Dialogue State Tracker, NLU & Groq LLM Orchestration | `10:00–15:00` | Slot-filling clarification, user corrections, negative-regex fix, atomic rollback | `dialogue_manager.py`, `chatbot.py`, `[Commit/PR #3]` |
-| **Member 4** | `[Reg No. 4]` | Streamlit UI, 23-Test Automated Suite & Reproducible Evaluation Harness | `15:00–20:00` | App startup, UI walkthrough, `pytest` (23/23), `evaluate.py` (10/10) | `app.py`, `test_automated.py`, `evaluate.py`, `README.md`, `[Commit/PR #4]` |
+| **Member 1** | `2025AA05476` | Billing Engine, Dataset Schema Validation & Actionable Generators | `02:00–06:00` | Dataset validation, `calculate_bill`, `compare_bills`, downloadable Savings Plan | `bill_calculator.py`, `data/electricity_bills.json`, `[Commit/PR #1]` |
+| **Member 2** | `2025AA05289` | Tariff Policy Knowledge Base & Field-Weighted BM25F Retriever | `06:00–10:00` | `TariffRetriever` ranking, synonym canonicalization, grounded `[POL-xxx]` citations | `retriever.py`, `data/tariff_glossary.json`, `[Commit/PR #2]` |
+| **Member 3** | `2025AA05477` | Multi-Turn Dialogue State Tracker, NLU & Groq LLM Orchestration | `10:00–14:00` | Slot-filling clarification, user corrections, negative-regex fix, atomic rollback | `dialogue_manager.py`, `chatbot.py`, `[Commit/PR #3]` |
+| **Member 4** | `2025AA05356` | Streamlit UI, 27-Test Automated Suite & Reproducible Evaluation Harness | `14:00–18:00` | App startup, UI walkthrough, `pytest` (27/27), `evaluate.py` (10/10) | `app.py`, `test_automated.py`, `evaluate.py`, `README.md`, `[Commit/PR #4]` |
 
 ---
 

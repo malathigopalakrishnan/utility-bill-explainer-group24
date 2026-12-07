@@ -11,8 +11,10 @@ Course: Conversational AI (S1-26_AIMLCZG521) - Group 24
 
 from __future__ import annotations
 
+import os
 import types
 import unittest
+from unittest.mock import patch
 
 from bill_calculator import (
     calculate_bill,
@@ -27,6 +29,7 @@ from bill_calculator import (
 )
 from chatbot import (
     ChatbotAPIError,
+    ChatbotConfigurationError,
     chat,
     create_session,
     process_savings_request,
@@ -244,7 +247,7 @@ class TestChatbotOrchestrationAndErrorHandling(unittest.TestCase):
         session = create_session()
         failing_client = _MockGroqClient(should_fail=True)
 
-        with self.assertRaises(ChatbotAPIError):
+        with self.assertLogs("chatbot", level="ERROR"), self.assertRaises(ChatbotAPIError):
             chat("Reduce consumption by 50 units", session, client=failing_client, use_llm=True)
 
         # Critical invariant: failed API call must NOT corrupt session state
@@ -255,7 +258,8 @@ class TestChatbotOrchestrationAndErrorHandling(unittest.TestCase):
     def test_22_empty_llm_completion_triggers_deterministic_fallback(self):
         session = create_session()
         empty_client = _MockGroqClient(reply_text="")
-        reply, updated = chat("What is my November electricity bill?", session, client=empty_client, use_llm=True)
+        with self.assertLogs("chatbot", level="WARNING"):
+            reply, updated = chat("What is my November electricity bill?", session, client=empty_client, use_llm=True)
 
         self.assertIn("2,418.00", reply)
         self.assertEqual(updated["turn_count"], 1)
@@ -265,6 +269,61 @@ class TestChatbotOrchestrationAndErrorHandling(unittest.TestCase):
         turn_result, _ = process_turn("Reduce consumption by 500 units", session)
         self.assertEqual(turn_result["intent"], "invalid_input")
         self.assertIn("error", turn_result["savings_simulation"])
+
+    def test_24_modal_verb_may_not_treated_as_month(self):
+        session = create_session()
+        reply_modal, session = chat("My bill may be overcharged", session, use_llm=False)
+        self.assertNotEqual(session["last_intent"], "unavailable_data")
+        self.assertEqual(session["pending_intent"], "billing_dispute")
+        self.assertIn("What specific issue", reply_modal)
+
+        # Actual month reference to May still returns unavailable_data cleanly
+        session2 = create_session()
+        reply_month, session2 = chat("What is my May electricity bill?", session2, use_llm=False)
+        self.assertEqual(session2["last_intent"], "unavailable_data")
+        self.assertIn("May", reply_month)
+
+    def test_25_line_item_question_after_simulation_not_hijacked(self):
+        session = create_session()
+        _, session = chat("Reduce consumption by 50 units", session, use_llm=False)
+        self.assertEqual(session["simulated_units"], 300)
+
+        # General policy question about taxes should hit POL-003, not old simulation
+        reply_policy, session = chat("What are taxes on my bill?", session, use_llm=False)
+        self.assertEqual(session["last_intent"], "line_item_explanation")
+        self.assertIn("POL-003", reply_policy)
+        self.assertIn("Electricity Duty and Taxes", reply_policy)
+
+        # Explicit follow-up about the simulation's tax savings still works
+        reply_sim, session = chat("How much of that savings is tax?", session, use_llm=False)
+        self.assertIn("24.00", reply_sim)
+        self.assertIn("300.00", reply_sim)
+
+    def test_26_cancel_or_pivot_out_of_pending_billing_dispute(self):
+        session = create_session()
+        _, session = chat("I want to file a billing dispute", session, use_llm=False)
+        self.assertEqual(session["pending_intent"], "billing_dispute")
+
+        reply_cancel, session = chat("Cancel", session, use_llm=False)
+        self.assertIsNone(session["pending_intent"])
+        self.assertEqual(session["last_intent"], "cancel_pending")
+        self.assertEqual(len(session["action_artifacts"]), 0)
+        self.assertIn("Cancelled", reply_cancel)
+
+        # Pivoting directly to a policy question clears pending dispute without creating a ticket
+        _, session = chat("I want to file a billing dispute", session, use_llm=False)
+        reply_pivot, session = chat("What are fixed charges?", session, use_llm=False)
+        self.assertIsNone(session["pending_intent"])
+        self.assertEqual(session["last_intent"], "line_item_explanation")
+        self.assertEqual(len(session["action_artifacts"]), 0)
+        self.assertIn("POL-002", reply_pivot)
+
+    def test_27_invalid_env_temperature_raises_configuration_error(self):
+        session = create_session()
+        mock_client = _MockGroqClient()
+        with patch.dict(os.environ, {"GROQ_TEMPERATURE": "not-a-float"}):
+            with self.assertRaises(ChatbotConfigurationError):
+                chat("What is my November electricity bill?", session, client=mock_client, use_llm=True)
 
 
 if __name__ == "__main__":

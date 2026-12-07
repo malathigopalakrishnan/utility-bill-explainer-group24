@@ -169,22 +169,28 @@ st.info(
     "rates (₹6/kWh, ₹150 fixed charge, 8% tax on energy charges) are synthetic."
 )
 
-# Quick demo buttons covering all 5 core use cases + clarification/correction/edge
-demo_prompts = [
-    "What is my November electricity bill?",
-    "Why is it higher than October?",
-    "What are fixed charges?",
-    "I want to reduce my electricity usage",
-    "Actually, make that 30 units",
-    "Create a savings action plan",
-    "What is my December bill?",
+# Quick demo buttons arranged in two clean rows covering all 5 core use cases + edge cases
+demo_rows = [
+    [
+        "What is my November electricity bill?",
+        "Why is it higher than October?",
+        "What are fixed charges?",
+        "I want to reduce my electricity usage",
+    ],
+    [
+        "Reduce consumption by 50 units",
+        "Actually, make that 30 units",
+        "Create a savings action plan",
+        "What is my December bill?",
+    ],
 ]
 
-cols = st.columns(len(demo_prompts))
 selected_demo_prompt = None
-for col, label in zip(cols, demo_prompts):
-    if col.button(label, use_container_width=True):
-        selected_demo_prompt = label
+for row_idx, row_prompts in enumerate(demo_rows):
+    cols = st.columns(len(row_prompts))
+    for col_idx, (col, label) in enumerate(zip(cols, row_prompts)):
+        if col.button(label, key=f"demo_{row_idx}_{col_idx}", use_container_width=True):
+            selected_demo_prompt = label
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):

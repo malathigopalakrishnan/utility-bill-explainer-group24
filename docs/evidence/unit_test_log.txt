@@ -1,0 +1,32 @@
+test_01_bill_calculation_standard (test_automated.TestBillingEngine.test_01_bill_calculation_standard) ... ok
+test_02_zero_consumption_edge_case (test_automated.TestBillingEngine.test_02_zero_consumption_edge_case) ... ok
+test_03_negative_consumption_negative_case (test_automated.TestBillingEngine.test_03_negative_consumption_negative_case) ... ok
+test_04_invalid_type_consumption_negative_case (test_automated.TestBillingEngine.test_04_invalid_type_consumption_negative_case) ... ok
+test_05_dataset_mathematical_and_meter_integrity (test_automated.TestBillingEngine.test_05_dataset_mathematical_and_meter_integrity) ... ok
+test_06_monthly_comparison (test_automated.TestBillingEngine.test_06_monthly_comparison) ... ok
+test_07_savings_estimation_itemized (test_automated.TestBillingEngine.test_07_savings_estimation_itemized) ... ok
+test_08_invalid_reduction_negative_case (test_automated.TestBillingEngine.test_08_invalid_reduction_negative_case) ... ok
+test_09_actionable_savings_plan_and_dispute_summary (test_automated.TestBillingEngine.test_09_actionable_savings_plan_and_dispute_summary) ... ok
+test_20_mocked_llm_chat_preserves_grounding_and_updates_history (test_automated.TestChatbotOrchestrationAndErrorHandling.test_20_mocked_llm_chat_preserves_grounding_and_updates_history) ... ok
+test_21_atomic_state_preserved_when_llm_api_fails (test_automated.TestChatbotOrchestrationAndErrorHandling.test_21_atomic_state_preserved_when_llm_api_fails) ... ok
+test_22_empty_llm_completion_triggers_deterministic_fallback (test_automated.TestChatbotOrchestrationAndErrorHandling.test_22_empty_llm_completion_triggers_deterministic_fallback) ... ok
+test_23_excessive_reduction_rejected_gracefully (test_automated.TestChatbotOrchestrationAndErrorHandling.test_23_excessive_reduction_rejected_gracefully) ... ok
+test_24_modal_verb_may_not_treated_as_month (test_automated.TestChatbotOrchestrationAndErrorHandling.test_24_modal_verb_may_not_treated_as_month) ... ok
+test_25_line_item_question_after_simulation_not_hijacked (test_automated.TestChatbotOrchestrationAndErrorHandling.test_25_line_item_question_after_simulation_not_hijacked) ... ok
+test_26_cancel_or_pivot_out_of_pending_billing_dispute (test_automated.TestChatbotOrchestrationAndErrorHandling.test_26_cancel_or_pivot_out_of_pending_billing_dispute) ... ok
+test_27_invalid_env_temperature_raises_configuration_error (test_automated.TestChatbotOrchestrationAndErrorHandling.test_27_invalid_env_temperature_raises_configuration_error) ... ok
+test_12_negative_reduction_parsed_as_invalid_not_positive (test_automated.TestDialogueManagerAndNLU.test_12_negative_reduction_parsed_as_invalid_not_positive) ... ok
+test_13_decimal_reduction_parsed_accurately (test_automated.TestDialogueManagerAndNLU.test_13_decimal_reduction_parsed_accurately) ... ok
+test_14_no_false_positive_on_past_save_or_target_usage (test_automated.TestDialogueManagerAndNLU.test_14_no_false_positive_on_past_save_or_target_usage) ... ok
+test_15_cumulative_memory_across_turns (test_automated.TestDialogueManagerAndNLU.test_15_cumulative_memory_across_turns) ... ok
+test_16_missing_information_slot_filling_across_turns (test_automated.TestDialogueManagerAndNLU.test_16_missing_information_slot_filling_across_turns) ... ok
+test_17_user_correction_replaces_prior_simulation (test_automated.TestDialogueManagerAndNLU.test_17_user_correction_replaces_prior_simulation) ... ok
+test_18_unavailable_month_rejected_cleanly (test_automated.TestDialogueManagerAndNLU.test_18_unavailable_month_rejected_cleanly) ... ok
+test_19_dispute_slot_filling_produces_actionable_ticket (test_automated.TestDialogueManagerAndNLU.test_19_dispute_slot_filling_produces_actionable_ticket) ... ok
+test_10_retrieve_fixed_charges_policy (test_automated.TestTariffRetriever.test_10_retrieve_fixed_charges_policy) ... ok
+test_11_retrieve_tax_policy_via_synonym (test_automated.TestTariffRetriever.test_11_retrieve_tax_policy_via_synonym) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.049s
+
+OK

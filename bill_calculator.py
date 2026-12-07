@@ -151,6 +151,14 @@ def validate_dataset(data: dict[str, Any] | None = None) -> list[str]:
     profiles: list[dict[str, Any]] = []
     if "customers" in data and isinstance(data["customers"], dict):
         profiles.extend(data["customers"].values())
+        # Also verify top-level legacy bills stay synchronized with default customer
+        if "bills" in data and "customer_id" in data:
+            top_cid = data["customer_id"]
+            if top_cid in data["customers"] and data["bills"] != data["customers"][top_cid].get("bills"):
+                errors.append(
+                    f"{top_cid}: top-level 'bills' out of sync with customers['{top_cid}']['bills']"
+                )
+            profiles.append({"customer_id": f"{top_cid}(top-level)", "bills": data["bills"]})
     else:
         profiles.append(data)
 

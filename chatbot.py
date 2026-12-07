@@ -240,6 +240,12 @@ def generate_deterministic_response(
             "You can now start a new savings estimate."
         )
 
+    if intent == "cancel_pending":
+        return (
+            "Cancelled the pending request. "
+            "How else can I help with your electricity bill?"
+        )
+
     if intent in {"savings_simulation", "savings_correction"} and turn.get("savings_simulation"):
         sim = turn["savings_simulation"]
         prefix = "Updated your simulation: " if sim.get("is_correction") else ""
@@ -287,9 +293,20 @@ def generate_deterministic_response(
             f"Because the synthetic tariff rate is constant, the change is driven directly by consumption.{citation_suffix}"
         )
 
-    # Check if user asked a follow-up about tax/energy breakdown of the last simulation
+    # Check if user asked a follow-up specifically about the last simulation's savings breakdown
     last_sim = context["dialogue_state"].get("last_simulation")
-    if last_sim and any(w in user_message.lower() for w in ("tax", "energy", "breakdown", "that savings")):
+    lower_msg = user_message.lower()
+    is_sim_followup = last_sim and (
+        any(
+            phrase in lower_msg
+            for phrase in ("that savings", "those savings", "simulation", "simulated", "from that", "that reduction")
+        )
+        or (
+            intent != "line_item_explanation"
+            and any(w in lower_msg for w in ("tax", "energy", "breakdown"))
+        )
+    )
+    if is_sim_followup:
         return (
             f"From your latest simulation on **{last_sim['billing_month']}** "
             f"({last_sim['original_units']} kWh -> {last_sim['new_units']} kWh):\n"
@@ -365,10 +382,15 @@ def chat(
     else:
         llm_client = client if client is not None else get_groq_client()
         model_name = get_model_name()
-        temperature = float(os.getenv("GROQ_TEMPERATURE", str(DEFAULT_TEMPERATURE)))
-        max_tokens = int(
-            os.getenv("GROQ_MAX_TOKENS", str(DEFAULT_MAX_COMPLETION_TOKENS))
-        )
+        try:
+            raw_temp = os.getenv("GROQ_TEMPERATURE", "").strip()
+            temperature = float(raw_temp) if raw_temp else DEFAULT_TEMPERATURE
+            raw_max_tokens = os.getenv("GROQ_MAX_TOKENS", "").strip()
+            max_tokens = int(raw_max_tokens) if raw_max_tokens else DEFAULT_MAX_COMPLETION_TOKENS
+        except ValueError as exc:
+            raise ChatbotConfigurationError(
+                "Invalid GROQ_TEMPERATURE or GROQ_MAX_TOKENS in environment configuration."
+            ) from exc
 
         messages = [
             {

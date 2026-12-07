@@ -3,7 +3,7 @@
 **Course:** Conversational AI (`S1-26_AIMLCZG521`) — Assignment 1 (Phase I: Core Implementation)  
 **Project Choice:** Appendix A, #24 — *Utility Bill Explainer*
 
-A hybrid, task-oriented conversational AI application that explains **synthetic electricity bills**, compares monthly usage, retrieves grounded tariff policy passages (BM25 RAG), tracks multi-turn dialogue state (including **missing-information clarification** and **user corrections**), and generates **actionable downloadable outcomes** (Savings Action Plans and Mock Billing Review Summaries).
+A hybrid, task-oriented conversational AI application that explains **synthetic electricity bills**, compares monthly usage, retrieves grounded tariff policy passages (field-weighted BM25F RAG), tracks multi-turn dialogue state (including **missing-information clarification** and **user corrections**), and generates **actionable downloadable outcomes** (Savings Action Plans and Mock Billing Review Summaries).
 
 > **Academic Demonstration Only:** All customer records, meter readings, and tariff rates (₹6.00/kWh energy charge, ₹150.00 fixed charge, 8% tax on energy charges) are synthetic and contain no real PII or credentials.
 
@@ -18,7 +18,7 @@ The codebase is organized into four distinct technical modules (one per group me
 | **1. Billing Engine & Dataset** | Member 1 | `bill_calculator.py`, `data/electricity_bills.json` | Deterministic tariff calculator, dataset & meter integrity validator, month-over-month comparator, itemized savings estimator, and downloadable Markdown plan/dispute generators. |
 | **2. Tariff Policy Knowledge Base & Retrieval** | Member 2 | `retriever.py`, `data/tariff_glossary.json` | Pure-Python BM25 + synonym-aware retriever over 10 synthetic policy documents (`POL-001`–`POL-010`) providing grounded citations for line-item explanations. |
 | **3. Multi-Turn Dialogue Manager & LLM Orchestration** | Member 3 | `dialogue_manager.py`, `chatbot.py` | Explicit Dialogue State Tracker (DST), signed/decimal NLU parser, missing-slot clarification, user-correction handling, atomic state commits, lazy Groq client init, and offline deterministic fallback. |
-| **4. Streamlit UI, Automated Tests & Evaluation** | Member 4 | `app.py`, `test_automated.py`, `evaluate.py` | Interactive Streamlit UI with bill breakdown chart, live Dialogue State Inspector, downloadable artifacts, 23 offline automated tests, and reproducible evaluation harness. |
+| **4. Streamlit UI, Automated Tests & Evaluation** | Member 4 | `app.py`, `test_automated.py`, `evaluate.py` | Interactive Streamlit UI with bill breakdown chart, live Dialogue State Inspector, downloadable artifacts, 27 offline automated tests, and reproducible evaluation harness. |
 
 ### User-to-Response Pipeline
 
@@ -115,14 +115,14 @@ Or with Python's built-in `unittest`:
 python -m unittest test_automated.py -v
 ```
 
-The **23 automated tests** verify:
+The **27 automated tests** verify:
 - Bill calculation, zero-consumption edge case, negative/invalid-type rejection
-- Synthetic dataset mathematical & meter-reading integrity (`validate_dataset`)
+- Synthetic dataset mathematical, sync & meter-reading integrity (`validate_dataset`)
 - Month-over-month comparisons and itemized savings (energy + tax)
 - BM25 policy retrieval & synonym matching
-- Regex edge cases (`-50 units`, `25.5 units`, target usage, false-positive prevention)
-- Multi-turn missing-slot clarification, user corrections, cumulative memory, and unavailable-month handling
-- Mocked Groq LLM integration, empty-completion fallback, and atomic state rollback on API error
+- Regex & NLU edge cases (`-50 units`, `25.5 units`, target usage, modal verb `"may"` disambiguation, false-positive prevention)
+- Multi-turn missing-slot clarification, user corrections, cumulative memory, cancel/pivot out of pending dispute, post-simulation policy queries, and unavailable-month handling
+- Mocked Groq LLM integration, invalid env config handling, empty-completion fallback, and atomic state rollback on API error
 
 ---
 
