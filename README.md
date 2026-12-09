@@ -15,10 +15,10 @@ The codebase is organized into four distinct technical modules (one per group me
 
 | Module | Owner | Files | Core Responsibility |
 | --- | --- | --- | --- |
-| **1. Billing Engine & Dataset** | Member 1 | `bill_calculator.py`, `data/electricity_bills.json` | Deterministic tariff calculator, dataset & meter integrity validator, month-over-month comparator, itemized savings estimator, and downloadable Markdown plan/dispute generators. |
-| **2. Tariff Policy Knowledge Base & Retrieval** | Member 2 | `retriever.py`, `data/tariff_glossary.json` | Pure-Python BM25 + synonym-aware retriever over 10 synthetic policy documents (`POL-001`–`POL-010`) providing grounded citations for line-item explanations. |
-| **3. Multi-Turn Dialogue Manager & LLM Orchestration** | Member 3 | `dialogue_manager.py`, `chatbot.py` | Explicit Dialogue State Tracker (DST), signed/decimal NLU parser, missing-slot clarification, user-correction handling, atomic state commits, lazy Groq client init, and offline deterministic fallback. |
-| **4. Streamlit UI, Automated Tests & Evaluation** | Member 4 | `app.py`, `test_automated.py`, `evaluate.py` | Interactive Streamlit UI with bill breakdown chart, live Dialogue State Inspector, downloadable artifacts, 27 offline automated tests, and reproducible evaluation harness. |
+| **1. Billing Engine & Dataset** | Malathi G | `bill_calculator.py`, `data/electricity_bills.json` | Deterministic tariff calculator, dataset & meter integrity validator, month-over-month comparator, itemized savings estimator, and downloadable Markdown plan/dispute generators. |
+| **2. Tariff Policy Knowledge Base & Retrieval** | Sarada Prasad Jena | `retriever.py`, `data/tariff_glossary.json` | Pure-Python BM25 + synonym-aware retriever over 10 synthetic policy documents (`POL-001`–`POL-010`) providing grounded citations for line-item explanations. |
+| **3. Multi-Turn Dialogue Manager & LLM Orchestration** | Sinthana Devi N | `dialogue_manager.py`, `chatbot.py` | Explicit Dialogue State Tracker (DST), signed/decimal NLU parser, missing-slot clarification, user-correction handling, atomic state commits, lazy Groq client init, and offline deterministic fallback. |
+| **4. Streamlit UI, Automated Tests & Evaluation** | Pednekar Varsha Rushikumar | `app.py`, `test_automated.py`, `evaluate.py` | Interactive Streamlit UI with bill breakdown chart, live Dialogue State Inspector, downloadable artifacts, 27 offline automated tests, and reproducible evaluation harness. |
 
 ### User-to-Response Pipeline
 
